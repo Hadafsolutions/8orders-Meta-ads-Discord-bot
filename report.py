@@ -107,7 +107,10 @@ def send_to_discord(webhook_url: str, payload: dict) -> None:
     req = urllib.request.Request(
         webhook_url,
         data=body,
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "8orders-meta-ads-bot/1.0",
+        },
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
