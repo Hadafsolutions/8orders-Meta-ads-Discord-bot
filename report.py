@@ -57,13 +57,7 @@ def _action_value(actions: list, action_type: str) -> float:
 
 def build_discord_payload(ins: dict, account_id: str) -> dict:
     if not ins:
-        return {
-            "embeds": [{
-                "title": "📊 Meta Ads — يومي",
-                "description": "لا توجد بيانات لليوم السابق.",
-                "color": 0xAAAAAA,
-            }]
-        }
+        return {"content": "📊 **Meta Ads Daily** — لا توجد بيانات لليوم السابق."}
 
     spend = float(ins.get("spend", 0))
     impressions = int(ins.get("impressions", 0))
@@ -82,37 +76,30 @@ def build_discord_payload(ins: dict, account_id: str) -> dict:
 
     yesterday = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    fields = [
-        {"name": "💰 Spend", "value": f"${spend:,.2f}", "inline": True},
-        {"name": "👁️ Impressions", "value": f"{impressions:,}", "inline": True},
-        {"name": "📣 Reach", "value": f"{reach:,}", "inline": True},
-        {"name": "🖱️ Clicks", "value": f"{clicks:,}", "inline": True},
-        {"name": "📈 CTR", "value": f"{ctr:.2f}%", "inline": True},
+    lines = [
+        f"📊 **Meta Ads Daily Summary — {yesterday}**",
+        f"Account: `{account_id}`",
+        "```",
+        f"💰 Spend        ${spend:,.2f}",
+        f"👁️ Impressions  {impressions:,}",
+        f"📣 Reach        {reach:,}",
+        f"🖱️ Clicks       {clicks:,}",
+        f"📈 CTR          {ctr:.2f}%",
     ]
 
     if purchases:
-        fields.append({"name": "🛒 Purchases", "value": f"{purchases:,.0f}", "inline": True})
+        lines.append(f"🛒 Purchases    {purchases:,.0f}")
     if purchase_value:
-        fields.append({"name": "💵 Revenue", "value": f"${purchase_value:,.2f}", "inline": True})
+        lines.append(f"💵 Revenue      ${purchase_value:,.2f}")
     if roas:
-        fields.append({"name": "📊 ROAS", "value": f"{roas:.2f}x", "inline": True})
+        lines.append(f"📊 ROAS         {roas:.2f}x")
     if leads:
-        fields.append({"name": "📋 Leads", "value": f"{leads:,.0f}", "inline": True})
+        lines.append(f"📋 Leads        {leads:,.0f}")
 
-    color = 0x00B300 if roas >= 2 else (0xFFA500 if roas >= 1 else 0xCC0000)
-    if not purchase_value:
-        color = 0x0099FF  # neutral blue when no purchase tracking
+    lines.append("```")
+    lines.append("_8orders · Meta Ads Bot_")
 
-    return {
-        "embeds": [{
-            "title": f"📊 Meta Ads Daily Summary — {yesterday}",
-            "description": f"Account `{account_id}`",
-            "color": color,
-            "fields": fields,
-            "footer": {"text": "8orders · Meta Ads Bot"},
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }]
-    }
+    return {"content": "\n".join(lines)}
 
 
 def send_to_discord(webhook_url: str, payload: dict) -> None:
